@@ -139,7 +139,7 @@ try{
     Assert-InstallerIdle
     foreach($parent in @('C:\ProgramData','C:\ProgramData\Tosch')){
         if(!(Test-Path -LiteralPath $parent)){[void][IO.Directory]::CreateDirectory($parent)}
-        if((Get-Item -LiteralPath $parent).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'WorkspaceParentReparsePoint'}
+        if((Get-Item -LiteralPath $parent -Force).Attributes -band [IO.FileAttributes]::ReparsePoint){throw 'WorkspaceParentReparsePoint'}
     }
     # A prior workspace is a permanent one-attempt tombstone, including an unknown outcome.
     if(Test-Path -LiteralPath $work){throw 'PriorPilotAttemptOrWorkspaceExists'}
@@ -174,7 +174,7 @@ try{
     Write-Phase 'ProbeInstallerVerified'
     $stage='Launch';$result.Stage=$stage
     $installerArgs='/silent /v'+[char]34+' /qn AGENTACTIVATIONKEY='+$key+' REBOOT=ReallySuppress '+[char]34
-    $process=Start-Process -FilePath $installer -ArgumentList $installerArgs -PassThru
+    $process=Start-Process -FilePath $installer -ArgumentList $installerArgs -PassThru -WindowStyle Hidden
     $started=$true;$result.InstallerStarted=$true
     $key=$null;$installerArgs=$null
     [IO.File]::WriteAllText(($run+'\installer-pid.txt'),[string]$process.Id)
